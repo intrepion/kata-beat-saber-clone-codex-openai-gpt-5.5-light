@@ -23,11 +23,11 @@ export class WebGLRenderer{
  setSize(w,h){this.size=[w,h]}
  constructor(){globalThis.fixtureRenderer=this}
  render(scene,camera){this.calls++;this.scene=scene;this.camera=camera}
- dispose(){}
+ dispose(){this.disposed=true}
 }
 export class Raycaster{
  setFromCamera(v){this.point=v}
- ray={intersectPlane:(_,v)=>v.set(this.point.x*3,this.point.y*3,0)}
+ ray={intersectPlane:(_,v)=>globalThis.fixtureRayMiss ? null : v.set(this.point.x*3,this.point.y*3,0)}
 }
 export class Plane{}
 export class Clock{start(){}}
