@@ -1,35 +1,7 @@
-import {registerHooks} from 'node:module';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {scheduleChart,FIRST_TRACK_CHART} from '../../../src/chart.ts';
-const appUrl=new URL('../../../src/main.ts',import.meta.url).href;
-const gameUrl=new URL('../../../src/game.ts',import.meta.url).href;
-registerHooks({resolve(s,ctx,next){
- if(ctx.parentURL===gameUrl&&s==='three')return next(new URL('./graphics.mjs',import.meta.url).href,ctx);
- if(ctx.parentURL===appUrl&&s==='./style.css')return next(new URL('./css.mjs',import.meta.url).href,ctx);
- return next(s,ctx);
-}});
-function nodes(){
- const els=new Map(), frames=new Map(), saved=new Map(), timers=[];
- let id=0;
- class El {
-  textContent='';innerHTML='';hidden=false;checked=false;clientWidth=600;clientHeight=420;handlers={};flags=new Set();
-  classList={add:v=>this.flags.add(v),remove:v=>this.flags.delete(v)};
-  querySelector(s){return get(s)}
-  appendChild(c){this.child=c}
-  addEventListener(k,f){this.handlers[k]=f}
-  getBoundingClientRect(){return {left:0,top:0,width:600,height:420}}
- }
- const get=s=>{if(!els.has(s))els.set(s,new El());return els.get(s)};
- const node=k=>get(`[data-testid='${k}']`);
- const frame=f=>{frames.set(++id,f);return id};
- globalThis.document={querySelector:get};
- globalThis.window={location:{search:'?testMode'},devicePixelRatio:3,innerWidth:800,innerHeight:500,handlers:{},
-  localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},
-  requestAnimationFrame:frame,setTimeout:f=>timers.push(f),addEventListener(k,f){this.handlers[k]=f}};
- globalThis.requestAnimationFrame=frame;globalThis.cancelAnimationFrame=n=>frames.delete(n);
- return {get,node,frames,saved,timers};
-}
+import {appUrl, nodes} from './dom.mjs';
 test('real game entry starts, scores a cursor touch, counts misses, persists result and restarts',async()=>{
  const {get,node,frames,saved,timers}=nodes();
  await import(appUrl);
